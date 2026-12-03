@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000"><title>Solo para ti, Alexsandra 💗</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:Arial,sans-serif;color:#fff;touch-action:none}canvas{display:block;width:100%;height:100%}
+#title{position:fixed;z-index:3;top:5.2%;left:0;width:100%;text-align:center;pointer-events:none;font-family:Georgia,serif;font-size:clamp(25px,7vw,39px);font-weight:bold;color:#ffe7f4;text-shadow:0 0 5px #fff,0 0 14px #ff8acb,0 0 28px #ff168d}
+#hint{position:fixed;z-index:3;bottom:14px;left:0;width:100%;text-align:center;color:#ffc8e3;font-size:11px;text-shadow:0 0 8px #ff4caa;pointer-events:none;opacity:.8}
+#card{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:26px;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}#card.open{display:flex}.paper{width:min(88vw,390px);min-height:330px;padding:42px 25px 28px;border:1px solid rgba(255,174,216,.9);border-radius:18px;background:linear-gradient(#050307,#08030a);box-shadow:0 0 13px #ffb4da,0 0 34px #ff4ca7,0 0 70px rgba(255,35,142,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}.paper:before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,172,218,.22);border-radius:12px;pointer-events:none}#cardIcon{font-size:36px;margin-bottom:24px;filter:drop-shadow(0 0 10px #ff71bd)}#message{font-family:Georgia,serif;font-size:clamp(21px,5.3vw,27px);line-height:1.55;color:#fff;text-shadow:0 0 8px rgba(255,126,190,.5)}#close{margin-top:28px;border:1px solid #ffadd5;background:transparent;color:#ffe8f5;border-radius:30px;padding:10px 23px;font-size:14px;box-shadow:0 0 13px rgba(255,80,160,.35)}
+#start{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;transition:opacity .8s,visibility .8s}#start.hide{opacity:0;visibility:hidden}#start h2{font: bold clamp(27px,7vw,38px) Georgia;color:#ffe7f4;text-shadow:0 0 15px #ff4da9;margin:0 22px}#enter{background:linear-gradient(120deg,#e71b77,#8c1558);border:1px solid #ffc2df;color:white;border-radius:35px;padding:14px 28px;font-size:17px;box-shadow:0 0 24px #f32a91}
+</style></head>
+<body>
+<div id="title">Solo para ti, mi bonita 💗</div><div id="hint">Arrastra para explorar · Acerca o aleja con dos dedos · Toca una flor o corazón ✨</div>
+<div id="start"><h2>Una galaxia hecha para ti, Alexsandra 💗</h2><button id="enter">Entrar a mi universo ✨</button></div>
+<div id="card"><div class="paper"><div id="cardIcon">🌸</div><div id="message"></div><button id="close">Volver a la galaxia</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.148.0/build/three.min.js"></script>
+<script>
+(()=>{
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);
+const camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,5000);let distance=610,targetDistance=610,rotX=1.05,rotY=0,drag=false,lastX=0,lastY=0,lastTouch=0,lastMove=performance.now(),auto=true;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,1.15));
+// A deep star field surrounding the whole 3D scene
+function starField(count,radius,size,color){const geo=new THREE.BufferGeometry(),arr=new Float32Array(count*3);for(let i=0;i<count;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=radius*(.25+.75*Math.random()),q=Math.sqrt(1-u*u);arr[i*3]=r*q*Math.cos(a);arr[i*3+1]=r*u;arr[i*3+2]=r*q*Math.sin(a)}geo.setAttribute('position',new THREE.BufferAttribute(arr,3));const mat=new THREE.PointsMaterial({color,size,transparent:true,opacity:.9,sizeAttenuation:true,depthWrite:false});scene.add(new THREE.Points(geo,mat))}
+starField(9000,1900,2.0,0xffffff);starField(3200,1300,1.35,0xffa9d5);starField(1400,900,0.9,0xffd9ee);
+// Galaxy plane: dense pink-white dust in a flattened spiral disk
+const galaxy=new THREE.Group();scene.add(galaxy);
+const dustN=14500,positions=new Float32Array(dustN*3),colors=new Float32Array(dustN*3);for(let i=0;i<dustN;i++){const arm=Math.floor(Math.random()*5),r=90+Math.pow(Math.random(),.72)*460,a=arm*Math.PI*2/5+r*.014+(Math.random()-.5)*.62;positions[i*3]=Math.cos(a)*r;positions[i*3+1]=(Math.random()-.5)*22;positions[i*3+2]=Math.sin(a)*r*.55;const pink=Math.random();colors[i*3]=1;colors[i*3+1]=pink>.6?.68:.88;colors[i*3+2]=pink>.6?.86:1}
+const dgeo=new THREE.BufferGeometry();dgeo.setAttribute('position',new THREE.BufferAttribute(positions,3));dgeo.setAttribute('color',new THREE.BufferAttribute(colors,3));const dmat=new THREE.PointsMaterial({size:2.1,vertexColors:true,transparent:true,opacity:.88,depthWrite:false});galaxy.add(new THREE.Points(dgeo,dmat));
+// Fine circular orbital bands
+function ring(radius,tube,opacity){const m=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,220),new THREE.MeshBasicMaterial({color:0xff82c7,transparent:true,opacity,side:THREE.DoubleSide}));m.rotation.x=Math.PI/2;galaxy.add(m);return m}ring(210,1.1,.2);ring(330,.8,.15);ring(455,.7,.11);
+// Bright central portal with layered pink-white glow
+const portal=new THREE.Group();galaxy.add(portal);const torus=new THREE.Mesh(new THREE.TorusGeometry(77,9,24,180),new THREE.MeshBasicMaterial({color:0xffc8eb}));torus.rotation.x=Math.PI/2;portal.add(torus);const torus2=new THREE.Mesh(new THREE.TorusGeometry(91,2,12,180),new THREE.MeshBasicMaterial({color:0xff66b7,transparent:true,opacity:.8}));torus2.rotation.x=Math.PI/2;portal.add(torus2);const coreGlow=new THREE.Mesh(new THREE.CircleGeometry(69,96),new THREE.MeshBasicMaterial({color:0x170817,transparent:true,opacity:.92,side:THREE.DoubleSide}));coreGlow.rotation.x=-Math.PI/2;coreGlow.position.y=-2;portal.add(coreGlow);
+// Núcleo negro central, como el corazón oscuro de la galaxia
+const blackCore=new THREE.Mesh(new THREE.SphereGeometry(48,64,64),new THREE.MeshStandardMaterial({color:0x000000,roughness:0.96,metalness:0.02}));blackCore.position.set(0,0,0);galaxy.add(blackCore);
+const coreRim=new THREE.Mesh(new THREE.SphereGeometry(49.5,64,64),new THREE.MeshBasicMaterial({color:0x13000d,wireframe:true,transparent:true,opacity:0.16}));coreRim.position.copy(blackCore.position);galaxy.add(coreRim);
+const light=new THREE.PointLight(0xff65b8,2.5,420);light.position.set(0,35,0);galaxy.add(light);
+// Sprites: text and clickable flower/heart keepsakes
+const clickable=[];const messages=[
+['🌸','Admiro la forma en que haces bonito hasta los días simples.'],
+['💗','Gracias por existir y por tener esa manera tan especial de alegrar mis días.'],
+['🌷','Este detalle es para recordarte lo especial que eres para mí.'],
+['❤️','Deseo que la vida te regale muchísimas razones para sonreír y sueños que se hagan realidad.'],
+['🌺','Me encanta esa forma tan tuya de ser. Nunca pierdas esa luz que te hace única.'],
+['💞','Qué bonito es coincidir contigo. Gracias por cada conversación, cada risa y cada momento.'],
+['🌹','Hoy es tu día, y deseo que este nuevo año esté lleno de cosas hermosas para ti.'],
+['💖','No olvides lo valiosa que eres y lo mucho que mereces ser feliz.'],
+['🌼','Ojalá pudiera guardar cada sonrisa tuya como una estrellita de este universo.'],
+['💕','Con mucho cariño, para ti. — Otniel']
+];
+function spriteText(text,color='#ff8acb',font='bold 29px Georgia'){const c=document.createElement('canvas');c.width=900;c.height=170;const x=c.getContext('2d');x.clearRect(0,0,900,170);x.font=font;x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ff168d';x.shadowBlur=34;x.fillStyle=color;x.fillText(text,450,85);const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));s.scale.set(170,34,1);return s}
+function emojiSprite(emoji,msg,index,angle,radius,height){const c=document.createElement('canvas');c.width=180;c.height=180;const x=c.getContext('2d');x.font='112px serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ff4ba9';x.shadowBlur=25;x.fillText(emoji,90,92);const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));s.scale.set(54,54,1);s.position.set(Math.cos(angle)*radius,height,Math.sin(angle)*radius*.58);s.userData={message:msg,emoji,index,phase:Math.random()*6.28,baseY:height};galaxy.add(s);clickable.push(s);return s}
+// Many readable floating words, distributed in layered circular paths
+const phrases=['Gracias por existir','Qué bonito coincidir','Eres mi calma','Me inspiras','Tu sonrisa ilumina','Siempre contigo','Eres especial','Mi niña bonita','Que seas muy feliz','Te mereces lo mejor','Un detalle para ti','Sigue brillando','Mi persona favorita','Hoy celebramos tu vida','Eres un regalo'];
+for(let i=0;i<95;i++){const a=i*2.399,r=145+(i%7)*48,h=(Math.sin(i*1.7))*48;const p=spriteText(phrases[i%phrases.length],i%4===0?'#ff63b5':'#ff9bd0',`${i%5===0?'bold ':''}${i%3===0?31:27}px Georgia`);p.position.set(Math.cos(a)*r,h,Math.sin(a)*r*.58);p.scale.set(145+(i%4)*20,27+(i%3)*4,1);galaxy.add(p)}
+for(let i=0;i<messages.length;i++){const a=i*2.399+.5,r=170+(i%4)*88,h=(i%5-2)*20;emojiSprite(messages[i][0],messages[i][1],i,a,r,h)}
+const hearts=['💗','💖','💕','❤️','💘','💞','💓','💝','💗','❤️','💖','💕','💘','💞'];for(let i=0;i<hearts.length;i++){const a=i*2.4+1.1,r=290+(i%4)*55,h=(i%6-2.5)*24;emojiSprite(hearts[i],messages[(i+2)%messages.length][1],(i+2)%messages.length,a,r,h)}
+const flowers=['🌸','🌷','🌺','🌹','🌼','🌻','💐','🌸','🌷','🌺'];for(let i=0;i<flowers.length;i++){const a=i*2.17+.2,r=350+(i%3)*48,h=(i%4-1.5)*28;emojiSprite(flowers[i],messages[i%messages.length][1],i%messages.length,a,r,h)}
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();function showCard(obj){document.getElementById('cardIcon').textContent=obj.userData.emoji;document.getElementById('message').textContent=obj.userData.message;document.getElementById('card').classList.add('open')}
+function pick(e){const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(clickable,false);if(hits.length)showCard(hits[0].object)}
+let downX=0,downY=0,dragged=false;renderer.domElement.addEventListener('pointerdown',e=>{if(document.getElementById('card').classList.contains('open'))return;drag=true;dragged=false;downX=lastX=e.clientX;downY=lastY=e.clientY;lastMove=performance.now();renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>5)dragged=true;rotY-=dx*.006;rotX=Math.max(-.35,Math.min(2.7,rotX+dy*.005));lastX=e.clientX;lastY=e.clientY;lastMove=performance.now()});function endPointer(e){if(!drag)return;drag=false;if(!dragged)pick(e);lastMove=performance.now()}renderer.domElement.addEventListener('pointerup',endPointer);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
+renderer.domElement.addEventListener('wheel',e=>{targetDistance=Math.max(250,Math.min(1150,distance+e.deltaY*.55));lastMove=performance.now()},{passive:true});let pinchStart=0,pinchDistance=0;renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStart=distance;pinchDistance=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);targetDistance=Math.max(250,Math.min(1150,pinchStart*pinchDistance/d));lastMove=performance.now()}},{passive:true});
+function updateCamera(){const c=Math.cos(rotX),s=Math.sin(rotX),y=Math.cos(rotY),x=Math.sin(rotY);camera.position.set(distance*x*c,distance*s,distance*y*c);camera.lookAt(0,0,0)}
+let t=0;function animate(){requestAnimationFrame(animate);t+=.01;rotY+=.00165;galaxy.rotation.y+=.00082;distance+=(targetDistance-distance)*.08;portal.rotation.y+=.003;portal.scale.setScalar(1+.025*Math.sin(t*1.6));light.intensity=2.1+.5*Math.sin(t*1.2);clickable.forEach(o=>{o.position.y=o.userData.baseY+Math.sin(t*1.3+o.userData.phase)*3});updateCamera();renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.getElementById('close').onclick=()=>document.getElementById('card').classList.remove('open');document.getElementById('card').addEventListener('click',e=>{if(e.target.id==='card')e.currentTarget.classList.remove('open')});
+
+const musica = new Audio('./musica.mp3.mp3');
+musica.volume = 1;
+document.getElementById('enter').addEventListener('click',()=>{
+  document.getElementById('start').classList.add('hide');
+  musica.play().catch(error => console.log('No se pudo iniciar la música:', error));
+});
+})();
+</script></body></html>
